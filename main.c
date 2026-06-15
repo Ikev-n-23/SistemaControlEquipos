@@ -51,6 +51,30 @@ void registrar() {
 
     printf("\nEquipo registrado correctamente.\n");
 }
+void mostar(){
+    FILE *archivo;
+    Equipo equipo;
+
+    archivo = fopen("equipos.dat","rb");
+
+    if (archivo==NULL){
+        printf("Error al abrir el archivo\n");
+        return;
+    }
+    printf("\n --Lista de equipos--\n");
+
+    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
+        printf("\nCodigo: %s\n",equipo.codigo);
+        printf("\nNombre: %s\n",equipo.nombre);
+        printf("\nMarca: %s\n",equipo.marca);
+        printf("\nResponsable: %s\n",equipo.responsable);
+        printf("\nEstado: %s\n",equipo.estado);
+        printf("\nPrecio: %.2f\n",equipo.precio);
+        printf("============\n");
+    }
+    fclose(archivo);
+    
+}
 
 int main(){
     int opc;
@@ -68,6 +92,10 @@ int main(){
     switch (opc){
     case 1:
         registrar();
+        break;
+
+    case 2:
+        mostar();
         break;
     
     }
