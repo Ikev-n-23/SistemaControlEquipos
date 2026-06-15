@@ -1,4 +1,56 @@
 #include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    char codigo[20];
+    char nombre[50];
+    char marca[50];
+    char responsable[50];
+    char estado[20];
+    float precio;
+} Equipo;
+
+void registrar() {
+    FILE *archivo;
+    Equipo equipo;
+
+    archivo = fopen("equipos.dat", "ab");
+
+    if (archivo == NULL) {
+        printf("Error al abrir el archivo.\n");
+        return;
+    }
+
+    printf("\nIngrese el codigo: ");
+    scanf("%s", equipo.codigo);
+    getchar();
+
+    printf("Ingrese el nombre: ");
+    fgets(equipo.nombre, sizeof(equipo.nombre),stdin);
+    equipo.nombre[strcspn(equipo.nombre, "\n")] = 0;
+
+    printf("Ingrese la marca: ");
+    fgets(equipo.marca, sizeof(equipo.marca),stdin);
+    equipo.marca[strcspn(equipo.marca, "\n")] = 0;
+
+    printf("Responsable: ");
+    fgets(equipo.responsable, sizeof(equipo.responsable),stdin);
+    equipo.responsable[strcspn(equipo.responsable, "\n")] = 0;
+
+    printf("Estado: ");
+    fgets(equipo.estado, sizeof(equipo.estado),stdin);
+    equipo.estado[strcspn(equipo.estado, "\n")] = 0;
+
+    printf("Precio: ");
+    scanf("%f", &equipo.precio);
+    getchar();
+
+    fwrite(&equipo, sizeof(Equipo), 1, archivo);
+
+    fclose(archivo);
+
+    printf("\nEquipo registrado correctamente.\n");
+}
 
 int main(){
     int opc;
@@ -12,6 +64,13 @@ int main(){
     printf("6. Salir \n");
     printf("Seleccione una opcion: ");
     scanf("%d", &opc);
+    
+    switch (opc){
+    case 1:
+        registrar();
+        break;
+    
+    }
 
     } while (opc !=6);
 
