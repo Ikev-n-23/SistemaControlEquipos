@@ -51,6 +51,7 @@ void registrar() {
 
     printf("\nEquipo registrado correctamente.\n");
 }
+
 void mostar(){
     FILE *archivo;
     Equipo equipo;
@@ -76,6 +77,51 @@ void mostar(){
     
 }
 
+void buscar(){
+    FILE *archivo;
+    Equipo equipo;
+    char cod[20];
+    int encontrado=0;
+
+    archivo = fopen("equipos.dat","rb");
+
+    if (archivo==NULL){
+        printf("Error al abrir el archivo\n");
+        return;
+    }
+    printf("Codigos disponibles: \n");
+
+    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
+        printf("Codigo: %s || Nombre: %s\n",equipo.codigo, equipo.nombre);
+    }
+    
+    rewind(archivo);
+
+    printf("\nIngrese el codigo a buscar: ");
+    scanf("%19s", cod);
+
+    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
+        if(strcmp(equipo.codigo,cod)==0){
+            printf("\n --Equipo encontrado--\n");
+            printf("\nCodigo: %s\n",equipo.codigo);
+            printf("\nNombre: %s\n",equipo.nombre);
+            printf("\nMarca: %s\n",equipo.marca);
+            printf("\nResponsable: %s\n",equipo.responsable);
+            printf("\nEstado: %s\n",equipo.estado);
+            printf("\nPrecio: %.2f\n",equipo.precio);
+
+            encontrado=1;
+            break;
+        }
+    }
+    
+    if (!encontrado){
+        printf("\n El equipo con codigo %s no se encontro\n",cod);
+    }
+
+    fclose(archivo);
+}
+
 int main(){
     int opc;
     do{
@@ -97,7 +143,10 @@ int main(){
     case 2:
         mostar();
         break;
-    
+
+    case 3:
+        buscar();
+        break;
     }
 
     } while (opc !=6);

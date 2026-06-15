@@ -1,4 +1,7 @@
 *.exe
 *.o
 *.obi
+*.dat
+*.bin
+*.db
 .vscode/
