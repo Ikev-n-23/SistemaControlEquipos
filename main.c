@@ -10,39 +10,80 @@ typedef struct {
     float precio;
 } Equipo;
 
+int cadena_vacia(char texto[]){
+    int i;
+    for(i = 0; texto[i] != '\0'; i++){
+        if(texto[i] != ' '){
+            return 0; 
+        }
+    }
+    return 1; 
+}
+
+void pedir_texto(char texto[], int tam, char mensaje[]){
+    do{
+        printf("%s", mensaje);
+        fgets(texto, tam, stdin);
+        texto[strcspn(texto, "\n")] = 0;
+
+        if(cadena_vacia(texto)){
+            printf("Este campo no puede estar vacio.\n");
+        }
+
+    }while(cadena_vacia(texto));
+}
+
+int existe_codigo(char cod[]){
+    FILE *archivo = fopen("equipos.dat", "rb");
+    Equipo equipo;
+
+    if(archivo == NULL){
+        return 0;
+    }
+
+    while(fread(&equipo, sizeof(Equipo), 1, archivo) == 1){
+        if(strcmp(equipo.codigo, cod) == 0){
+            fclose(archivo);
+            return 1; 
+        }
+    }
+
+    fclose(archivo);
+    return 0; 
+}
+
 void registrar() {
     FILE *archivo;
     Equipo equipo;
 
     archivo = fopen("equipos.dat", "ab");
-
+    
     if (archivo == NULL) {
         printf("Error al abrir el archivo.\n");
         return;
     }
 
-    printf("\nIngrese el codigo: ");
-    scanf("%s", equipo.codigo);
-    getchar();
+    do{
+    pedir_texto(equipo.codigo, sizeof(equipo.codigo), "Ingrese el codigo: ");
 
-    printf("Ingrese el nombre: ");
-    fgets(equipo.nombre, sizeof(equipo.nombre),stdin);
-    equipo.nombre[strcspn(equipo.nombre, "\n")] = 0;
+    if(existe_codigo(equipo.codigo)){
+        printf("Ese codigo ya existe. Intente otro.\n");
+    }
+    }while(existe_codigo(equipo.codigo));
 
-    printf("Ingrese la marca: ");
-    fgets(equipo.marca, sizeof(equipo.marca),stdin);
-    equipo.marca[strcspn(equipo.marca, "\n")] = 0;
+    pedir_texto(equipo.marca, sizeof(equipo.marca), "Ingrese la marca: ");
+    pedir_texto(equipo.responsable, sizeof(equipo.responsable), "Ingrese el responsable: ");
+    pedir_texto(equipo.estado, sizeof(equipo.estado), "Ingrese el estado: ");
 
-    printf("Ingrese el responsable: ");
-    fgets(equipo.responsable, sizeof(equipo.responsable),stdin);
-    equipo.responsable[strcspn(equipo.responsable, "\n")] = 0;
-
-    printf("Ingrese el estado: ");
-    fgets(equipo.estado, sizeof(equipo.estado),stdin);
-    equipo.estado[strcspn(equipo.estado, "\n")] = 0;
-
+    do{
     printf("Ingrese el precio: ");
     scanf("%f", &equipo.precio);
+
+    if(equipo.precio <= 0){
+        printf("El precio debe ser mayor que 0.\n");
+    }
+
+    }while(equipo.precio <= 0);
     getchar();
 
     fwrite(&equipo, sizeof(Equipo), 1, archivo);
@@ -52,7 +93,7 @@ void registrar() {
     printf("\nEquipo registrado correctamente.\n");
 }
 
-void mostar(){
+void mostrar(){
     FILE *archivo;
     Equipo equipo;
 
@@ -62,6 +103,16 @@ void mostar(){
         printf("Error al abrir el archivo\n");
         return;
     }
+    fseek(archivo, 0, SEEK_END);
+
+    if(ftell(archivo) == 0){
+    printf("No hay equipos registrados.\n");
+    fclose(archivo);
+    return;
+    }      
+
+    rewind(archivo);
+    
     printf("\n --Lista de equipos--\n");
 
     while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
@@ -74,7 +125,6 @@ void mostar(){
         printf("============\n");
     }
     fclose(archivo);
-    
 }
 
 void buscar(){
@@ -89,6 +139,16 @@ void buscar(){
         printf("Error al abrir el archivo\n");
         return;
     }
+    fseek(archivo, 0, SEEK_END);
+
+    if(ftell(archivo) == 0){
+        printf("No hay equipos registrados.\n");
+        fclose(archivo);
+        return;
+    }
+
+    rewind(archivo);
+
     printf("Codigos disponibles: \n");
 
     while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
@@ -97,8 +157,7 @@ void buscar(){
     
     rewind(archivo);
 
-    printf("\nIngrese el codigo a buscar: ");
-    scanf("%19s", cod);
+    pedir_texto(cod, sizeof(cod), "Ingrese el codigo del equipo para buscarlo: ");
 
     while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
         if(strcmp(equipo.codigo,cod)==0){
@@ -135,43 +194,49 @@ void modificar(){
         return;
     }
 
+    fseek(archivo, 0, SEEK_END);
+
+    if(ftell(archivo) == 0){
+        printf("No hay equipos registrados.\n");
+        fclose(archivo);
+        return;
+    }
+
+    rewind(archivo);
+
     printf("Codigos disponibles: \n");
     while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
         printf("Nombre: %s  || Codigo: %s \n",equipo.nombre, equipo.codigo);
     }
 
     rewind(archivo);
-    printf("Ingrese el codigo del equipo a modificar: ");
-    scanf("%19s",cod);
-    getchar();
+    
+    pedir_texto(cod, sizeof(cod), "Ingrese el codigo del equipo a modificar: ");
 
     while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
         if(strcmp(equipo.codigo,cod)==0){
-        printf("Ingrese el nuevo nombre: ");
-        fgets(equipo.nombre, sizeof(equipo.nombre), stdin);
-        equipo.nombre[strcspn(equipo.nombre, "\n")]=0;
+        
+        pedir_texto(equipo.nombre, sizeof(equipo.nombre), "Ingrese el nuevo nombre: ");
+        pedir_texto(equipo.marca, sizeof(equipo.marca), "Ingrese la nueva marca: ");
+        pedir_texto(equipo.responsable, sizeof(equipo.responsable), "Ingrese el nuevo responsable: ");
+        pedir_texto(equipo.estado, sizeof(equipo.estado), "Ingrese el nuevo estado: ");
 
-        printf("Ingrese la nueva marca: ");
-        fgets(equipo.marca, sizeof(equipo.marca), stdin);
-        equipo.marca[strcspn(equipo.marca, "\n")] =0;
-
-        printf("Ingrese el nuevo responsable: ");
-        fgets(equipo.responsable, sizeof(equipo.responsable), stdin);
-        equipo.responsable[strcspn(equipo.responsable, "\n")] = 0;
-
+        do{
         printf("Ingrese el nuevo precio: ");
         scanf("%f", &equipo.precio);
-        getchar();
 
-        printf("Ingrese el nuevo estado: ");
-        fgets(equipo.estado, sizeof(equipo.estado), stdin);
-        equipo.estado[strcspn(equipo.estado, "\n")] = 0;
+        if(equipo.precio <= 0){
+            printf("El precio debe ser mayor que 0.\n");
+        }
+
+        }while(equipo.precio <= 0);
+        getchar();
         
         fseek(archivo, -sizeof(Equipo), SEEK_CUR);
 
         fwrite(&equipo, sizeof(Equipo), 1, archivo);
 
-        printf("Equpo modificado correctamente\n");
+        printf("Equipo modificado correctamente\n");
         encontrado = 1;
         break;
 
@@ -184,7 +249,7 @@ void modificar(){
     fclose(archivo);
 }
 
-void elimiar(){
+void eliminar(){
     FILE *archivo, *temp;
     Equipo equipo;
     char cod[20];
@@ -197,15 +262,24 @@ void elimiar(){
         return;
     }
 
-    printf("Codigos disponibles:");
-    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
-        printf("Codigo: %s || Nombre: %s",equipo.codigo, equipo.nombre);
+    fseek(archivo, 0, SEEK_END);
+
+    if(ftell(archivo) == 0){
+        printf("No hay equipos registrados.\n");
+        fclose(archivo);
+        return;
     }
 
     rewind(archivo);
 
-    printf("Ingrese el codigo del equipo a eliminar: ");
-    scanf("%19s",cod);
+    printf("Codigos disponibles: \n");
+    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
+        printf("Codigo: %s || Nombre: %s\n",equipo.codigo, equipo.nombre);
+    }
+
+    rewind(archivo);
+
+    pedir_texto(cod, sizeof(cod), "Ingrese el codigo del equipo a eliminar: ");
 
     temp = fopen("temp.dat", "wb");
 
@@ -259,7 +333,7 @@ int main(){
         break;
 
     case 2:
-        mostar();
+        mostrar();
         break;
 
     case 3:
@@ -272,6 +346,13 @@ int main(){
 
     case 5:
         eliminar();
+        break;
+
+    case 6:
+        printf("Saliendo del sistema...");
+        break;
+    default:
+        printf("Opcion no valida");
         break;
     }
 
