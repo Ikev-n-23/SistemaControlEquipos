@@ -184,6 +184,60 @@ void modificar(){
     fclose(archivo);
 }
 
+void elimiar(){
+    FILE *archivo, *temp;
+    Equipo equipo;
+    char cod[20];
+    int encontrado=0;
+
+    archivo = fopen("equipos.dat","rb");
+
+    if(archivo==NULL){
+        printf("Error al abrir el archivo");
+        return;
+    }
+
+    printf("Codigos disponibles:");
+    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
+        printf("Codigo: %s || Nombre: %s",equipo.codigo, equipo.nombre);
+    }
+
+    rewind(archivo);
+
+    printf("Ingrese el codigo del equipo a eliminar: ");
+    scanf("%19s",cod);
+
+    temp = fopen("temp.dat", "wb");
+
+    if(temp == NULL){
+        printf("Error al crear archivo temporal\n");
+        fclose(archivo);
+        return;
+    }
+
+    while(fread(&equipo, sizeof(Equipo), 1, archivo) == 1){
+
+        if(strcmp(equipo.codigo, cod) == 0){
+            encontrado = 1;
+            continue; 
+        }
+
+        fwrite(&equipo, sizeof(Equipo), 1, temp);
+    }
+
+    fclose(archivo);
+    fclose(temp);
+
+    if(encontrado){
+        remove("equipos.dat");
+        rename("temp.dat", "equipos.dat");
+        printf("Equipo eliminado correctamente.\n");
+    }
+    else{
+        remove("temp.dat");
+        printf("No se encontro un equipo con el codigo %s\n", cod);
+    }
+}
 
 
 int main(){
@@ -214,6 +268,10 @@ int main(){
 
     case 4:
         modificar();
+        break;
+
+    case 5:
+        eliminar();
         break;
     }
 
