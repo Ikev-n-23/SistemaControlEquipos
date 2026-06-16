@@ -33,15 +33,15 @@ void registrar() {
     fgets(equipo.marca, sizeof(equipo.marca),stdin);
     equipo.marca[strcspn(equipo.marca, "\n")] = 0;
 
-    printf("Responsable: ");
+    printf("Ingrese el responsable: ");
     fgets(equipo.responsable, sizeof(equipo.responsable),stdin);
     equipo.responsable[strcspn(equipo.responsable, "\n")] = 0;
 
-    printf("Estado: ");
+    printf("Ingrese el estado: ");
     fgets(equipo.estado, sizeof(equipo.estado),stdin);
     equipo.estado[strcspn(equipo.estado, "\n")] = 0;
 
-    printf("Precio: ");
+    printf("Ingrese el precio: ");
     scanf("%f", &equipo.precio);
     getchar();
 
@@ -122,6 +122,70 @@ void buscar(){
     fclose(archivo);
 }
 
+void modificar(){
+    FILE *archivo;
+    Equipo equipo;
+    char cod[20];
+    int encontrado=0;
+
+    archivo = fopen("equipos.dat","rb+");
+
+    if (archivo==NULL){
+        printf("Error al abrir el archivo\n");
+        return;
+    }
+
+    printf("Codigos disponibles: \n");
+    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
+        printf("Nombre: %s  || Codigo: %s \n",equipo.nombre, equipo.codigo);
+    }
+
+    rewind(archivo);
+    printf("Ingrese el codigo del equipo a modificar: ");
+    scanf("%19s",cod);
+    getchar();
+
+    while(fread(&equipo, sizeof(Equipo), 1, archivo)==1){
+        if(strcmp(equipo.codigo,cod)==0){
+        printf("Ingrese el nuevo nombre: ");
+        fgets(equipo.nombre, sizeof(equipo.nombre), stdin);
+        equipo.nombre[strcspn(equipo.nombre, "\n")]=0;
+
+        printf("Ingrese la nueva marca: ");
+        fgets(equipo.marca, sizeof(equipo.marca), stdin);
+        equipo.marca[strcspn(equipo.marca, "\n")] =0;
+
+        printf("Ingrese el nuevo responsable: ");
+        fgets(equipo.responsable, sizeof(equipo.responsable), stdin);
+        equipo.responsable[strcspn(equipo.responsable, "\n")] = 0;
+
+        printf("Ingrese el nuevo precio: ");
+        scanf("%f", &equipo.precio);
+        getchar();
+
+        printf("Ingrese el nuevo estado: ");
+        fgets(equipo.estado, sizeof(equipo.estado), stdin);
+        equipo.estado[strcspn(equipo.estado, "\n")] = 0;
+        
+        fseek(archivo, -sizeof(Equipo), SEEK_CUR);
+
+        fwrite(&equipo, sizeof(Equipo), 1, archivo);
+
+        printf("Equpo modificado correctamente\n");
+        encontrado = 1;
+        break;
+
+        }
+    }
+    
+    if (!encontrado){
+        printf("No se pudo encontrar un equipo con el codigo %s",cod);
+    }
+    fclose(archivo);
+}
+
+
+
 int main(){
     int opc;
     do{
@@ -146,6 +210,10 @@ int main(){
 
     case 3:
         buscar();
+        break;
+
+    case 4:
+        modificar();
         break;
     }
 
